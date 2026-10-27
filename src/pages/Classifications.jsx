@@ -44,7 +44,7 @@ export default function Classifications() {
     setLoadingMosques(true);
     const page = await base44.entities.Mosques.filter(
       { classification_id: classification.id },
-      { sort: "mosque_number", limit: 30 }
+      { sort: "name_ar", limit: 30 }
     );
     const items = page.items || [];
     const services = items.length

@@ -50,7 +50,7 @@ export default function Home() {
     setLoading(true);
     const query = buildQuery(search);
     const [page, count] = await Promise.all([
-      base44.entities.Mosques.filter(query, { sort: "mosque_number", limit: PAGE_SIZE }),
+      base44.entities.Mosques.filter(query, { sort: "name_ar", limit: PAGE_SIZE }),
       base44.entities.Mosques.count(query),
     ]);
     const items = page.items || [];
@@ -66,7 +66,7 @@ export default function Home() {
   const loadMore = async () => {
     setLoadingMore(true);
     const page = await base44.entities.Mosques.filter(buildQuery(search), {
-      sort: "mosque_number",
+      sort: "name_ar",
       limit: PAGE_SIZE,
       cursor: nextCursor,
     });
