@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import MosqueCard from "@/components/MosqueCard";
 import ShareLocation from "@/components/mosque/ShareLocation";
+import NearbyMosques from "@/components/mosque/NearbyMosques";
 import EmptyState from "@/components/EmptyState";
 
 const PAGE_SIZE = 9;
@@ -128,6 +129,10 @@ export default function Home() {
       </section>
 
       <section className="mx-auto max-w-6xl px-5 pt-10 sm:px-8">
+        <NearbyMosques />
+      </section>
+
+      <section className="mx-auto max-w-6xl px-5 pt-6 sm:px-8">
         <ShareLocation />
       </section>
 

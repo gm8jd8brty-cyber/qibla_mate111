@@ -1,11 +1,12 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, MapPin, Users } from "lucide-react";
+import { ArrowLeft, MapPin, Navigation, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Image } from "@/components/ui/image";
 import MosqueCategoryBadge from "@/components/mosque/MosqueCategoryBadge";
+import { formatDistance } from "@/lib/geo";
 
-export default function MosqueCard({ mosque, services = [] }) {
+export default function MosqueCard({ mosque, services = [], distanceKm = null }) {
   const serviceLabels = [...new Set(services.map((service) => service.service_type).filter(Boolean))];
 
   return (
@@ -39,6 +40,12 @@ export default function MosqueCard({ mosque, services = [] }) {
             <span className="inline-flex items-center gap-1.5">
               <MapPin className="h-4 w-4 text-primary" aria-hidden="true" />
               {mosque.district}
+            </span>
+          )}
+          {typeof distanceKm === "number" && (
+            <span className="inline-flex items-center gap-1.5 font-medium text-primary">
+              <Navigation className="h-4 w-4" aria-hidden="true" />
+              {formatDistance(distanceKm)}
             </span>
           )}
           {mosque.capacity_men ? (

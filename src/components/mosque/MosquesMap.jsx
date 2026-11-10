@@ -1,113 +1,61 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { CircleMarker, MapContainer, Popup, TileLayer, useMap } from "react-leaflet";
+import { Circle, CircleMarker, MapContainer, Popup, TileLayer, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
-import { Loader2, Share2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { useToast } from "@/components/ui/use-toast";
 import MosqueCategoryBadge from "@/components/mosque/MosqueCategoryBadge";
 import { MOSQUE_CATEGORIES, getMosqueCategory } from "@/lib/mosqueCategory";
+import { HARAM_CENTER, formatDistance, hasCoordinates } from "@/lib/geo";
 
-const MAKKAH_CENTER = [21.4225, 39.8262];
 const ACCENT_COLOR = "#c99a2e";
 
 function FlyTo({ position }) {
   const map = useMap();
 
   useEffect(() => {
-    if (position) map.flyTo(position, 14);
+    if (position) map.flyTo(position, 13);
   }, [position ? position[0] : null, position ? position[1] : null, map]);
 
   return null;
 }
 
-export default function MosquesMap({ mosques = [] }) {
-  const { toast } = useToast();
-  const [userLocation, setUserLocation] = useState(null);
-  const [locating, setLocating] = useState(false);
-
-  const mapped = mosques.filter(
-    (mosque) => typeof mosque.latitude === "number" && typeof mosque.longitude === "number"
-  );
-
-  const shareLocation = () => {
-    if (!navigator.geolocation) {
-      toast({ title: "تحديد الموقع غير مدعوم", description: "متصفح جهازك لا يدعم تحديد الموقع." });
-      return;
-    }
-
-    setLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      async (position) => {
-        const lat = position.coords.latitude;
-        const lng = position.coords.longitude;
-        setUserLocation([lat, lng]);
-        setLocating(false);
-
-        const url = `https://www.google.com/maps?q=${lat},${lng}`;
-
-        if (typeof navigator.share === "function") {
-          try {
-            await navigator.share({
-              title: "موقعي الحالي",
-              text: "موقعي الحالي على خريطة المساجد",
-              url,
-            });
-            return;
-          } catch (error) {
-            if (error && error.name === "AbortError") return;
-          }
-        }
-
-        try {
-          await navigator.clipboard.writeText(url);
-          toast({ title: "تم نسخ رابط موقعك", description: "الصقه في أي تطبيق لمشاركته." });
-        } catch (error) {
-          toast({ title: "رابط موقعك", description: url });
-        }
-      },
-      () => {
-        setLocating(false);
-        toast({
-          title: "لم نتمكن من تحديد موقعك",
-          description: "تأكد من السماح للمتصفح بالوصول إلى الموقع ثم حاول مرة أخرى.",
-        });
-      },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
-    );
-  };
+export default function MosquesMap({ mosques = [], userLocation = null, radiusKm = 10 }) {
+  const mapped = mosques.filter(hasCoordinates);
 
   return (
     <section className="rounded-3xl border border-border bg-card p-5 sm:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="font-heading text-2xl font-bold text-foreground">خريطة المساجد</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            مواقع المساجد ملوّنة حسب التصنيف الناتج عن السعة الاستيعابية.
-          </p>
-        </div>
-        <Button className="gap-2" onClick={shareLocation} disabled={locating}>
-          {locating ? (
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-          ) : (
-            <Share2 className="h-4 w-4" aria-hidden="true" />
-          )}
-          مشاركة موقعي الحالي
-        </Button>
+      <div>
+        <h3 className="font-heading text-xl font-bold text-foreground">خريطة المساجد القريبة</h3>
+        <p className="mt-1 text-sm text-muted-foreground">
+          العلامات ملوّنة حسب التصنيف، والدائرة توضّح نطاق {radiusKm} كم.
+        </p>
       </div>
 
-      <div className="relative mt-5 overflow-hidden rounded-2xl border border-border">
+      <div className="relative mt-4 overflow-hidden rounded-2xl border border-border">
         <MapContainer
-          center={MAKKAH_CENTER}
+          center={userLocation || HARAM_CENTER}
           zoom={12}
           scrollWheelZoom={false}
-          className="h-[360px] w-full sm:h-[440px]"
+          className="h-[320px] w-full sm:h-[420px]"
         >
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
           <FlyTo position={userLocation} />
+
+          {userLocation && (
+            <Circle
+              center={userLocation}
+              radius={radiusKm * 1000}
+              pathOptions={{
+                color: "#0e4937",
+                weight: 1.5,
+                dashArray: "6 6",
+                fillColor: "#0e4937",
+                fillOpacity: 0.06,
+              }}
+            />
+          )}
 
           {mapped.map((mosque) => {
             const category = getMosqueCategory(mosque);
@@ -129,9 +77,11 @@ export default function MosquesMap({ mosques = [] }) {
                       {mosque.name_ar}
                     </p>
                     <MosqueCategoryBadge mosque={mosque} />
-                    <p className="text-xs text-muted-foreground">
-                      السعة الاستيعابية: {category.total} مصلٍّ
-                    </p>
+                    {typeof mosque.distance === "number" && (
+                      <p className="text-xs text-muted-foreground">
+                        يبعد {formatDistance(mosque.distance)} عن موقعك
+                      </p>
+                    )}
                     <Link
                       to={`/mosque/${mosque.id}`}
                       className="inline-block text-xs font-medium text-primary underline"
@@ -147,7 +97,7 @@ export default function MosquesMap({ mosques = [] }) {
           {userLocation && (
             <CircleMarker
               center={userLocation}
-              radius={10}
+              radius={8}
               pathOptions={{
                 color: "#fcfbf8",
                 weight: 3,
