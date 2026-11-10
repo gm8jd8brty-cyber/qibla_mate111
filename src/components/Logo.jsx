@@ -22,7 +22,7 @@ export default function Logo({ className = "", showTagline = true }) {
         </svg>
       </span>
       <span className="flex flex-col leading-none">
-        <span className="font-heading text-2xl font-bold text-foreground">قبلة</span>
+        <span className="font-heading text-2xl font-bold text-foreground">رفيق القبلة</span>
         {showTagline && (
           <span className="mt-1 text-[11px] text-muted-foreground">حيث تكون الصلاة أقرب</span>
         )}

@@ -98,7 +98,7 @@ export default function Home() {
             مكة المكرمة — المساجد القريبة من المسجد الحرام
           </span>
           <h1 className="mt-6 max-w-3xl font-heading text-4xl font-bold leading-[1.3] text-foreground sm:text-5xl">
-            قبلة — حيث تكون الصلاة أقرب
+            رفيق القبلة — حيث تكون الصلاة أقرب
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
             موقع يساعد زوار المسجد الحرام وسكان مكة المكرمة على التعرف على المساجد القريبة من الحرم،
