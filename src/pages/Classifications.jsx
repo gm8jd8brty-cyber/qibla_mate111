@@ -128,7 +128,6 @@ export default function Classifications() {
                 <MosqueCard
                   key={mosque.id}
                   mosque={mosque}
-                  classificationName={selected.name}
                   services={servicesByMosque[mosque.id] || []}
                 />
               ))}

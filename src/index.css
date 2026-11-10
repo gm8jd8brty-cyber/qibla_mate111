@@ -44,6 +44,13 @@
     --sidebar-accent-foreground: 162 42% 16%;
     --sidebar-border: 40 20% 87%;
     --sidebar-ring: 162 68% 17%;
+    /* ألوان تصنيف المساجد: أبيض / أخضر فاتح / أخضر داكن */
+    --cat-mosque: 0 0% 100%;
+    --cat-mosque-foreground: 162 32% 12%;
+    --cat-jamea: 150 33% 89%;
+    --cat-jamea-foreground: 162 60% 19%;
+    --cat-grand: 162 68% 17%;
+    --cat-grand-foreground: 40 40% 98%;
   }
 
   .dark {

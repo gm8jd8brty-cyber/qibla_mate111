@@ -11,6 +11,8 @@ import Home from '@/pages/Home';
 import MosqueDetail from '@/pages/MosqueDetail';
 import Classifications from '@/pages/Classifications';
 import AdminReports from '@/pages/AdminReports';
+import AdminMosques from '@/pages/AdminMosques';
+import AdminMosqueEditor from '@/pages/AdminMosqueEditor';
 import NotFound from '@/pages/NotFound';
 import Login from '@/pages/Login';
 import Register from '@/pages/Register';
@@ -58,6 +60,9 @@ const AuthenticatedApp = () => {
           element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}
         >
           <Route path="/admin/reports" element={<AdminReports />} />
+          <Route path="/admin/mosques" element={<AdminMosques />} />
+          <Route path="/admin/mosques/new" element={<AdminMosqueEditor />} />
+          <Route path="/admin/mosques/:id/edit" element={<AdminMosqueEditor />} />
         </Route>
       </Route>
 

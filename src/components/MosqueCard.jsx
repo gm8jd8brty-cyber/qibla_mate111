@@ -3,8 +3,9 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, MapPin, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Image } from "@/components/ui/image";
+import MosqueCategoryBadge from "@/components/mosque/MosqueCategoryBadge";
 
-export default function MosqueCard({ mosque, classificationName, services = [] }) {
+export default function MosqueCard({ mosque, services = [] }) {
   const serviceLabels = [...new Set(services.map((service) => service.service_type).filter(Boolean))];
 
   return (
@@ -24,11 +25,7 @@ export default function MosqueCard({ mosque, classificationName, services = [] }
           <h3 className="font-heading text-xl font-bold leading-snug text-foreground">
             {mosque.name_ar}
           </h3>
-          {classificationName && (
-            <span className="shrink-0 rounded-full bg-secondary px-3 py-1 text-xs text-secondary-foreground">
-              {classificationName}
-            </span>
-          )}
+          <MosqueCategoryBadge mosque={mosque} />
         </div>
 
         {mosque.name_en && (

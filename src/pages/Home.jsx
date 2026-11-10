@@ -4,6 +4,7 @@ import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import MosqueCard from "@/components/MosqueCard";
+import ShareLocation from "@/components/mosque/ShareLocation";
 import EmptyState from "@/components/EmptyState";
 
 const PAGE_SIZE = 9;
@@ -12,7 +13,6 @@ export default function Home() {
   const [search, setSearch] = useState("");
   const [mosques, setMosques] = useState([]);
   const [servicesByMosque, setServicesByMosque] = useState({});
-  const [classificationNames, setClassificationNames] = useState({});
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -79,18 +79,7 @@ export default function Home() {
     setLoadingMore(false);
   };
 
-  useEffect(() => {
-    let active = true;
-    base44.entities.MosqueClassifications.list({ sort: "sort_order", limit: 100 }).then((page) => {
-      if (!active) return;
-      setClassificationNames(
-        Object.fromEntries((page.items || []).map((item) => [item.id, item.name]))
-      );
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
+
 
   useEffect(() => {
     const timer = setTimeout(loadFirstPage, search.trim() ? 350 : 0);
@@ -138,6 +127,10 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="mx-auto max-w-6xl px-5 pt-10 sm:px-8">
+        <ShareLocation />
+      </section>
+
       <section className="mx-auto max-w-6xl px-5 py-12 sm:px-8">
         <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3">
           <h2 className="font-heading text-2xl font-bold text-foreground">
@@ -177,7 +170,6 @@ export default function Home() {
                 <MosqueCard
                   key={mosque.id}
                   mosque={mosque}
-                  classificationName={classificationNames[mosque.classification_id]}
                   services={servicesByMosque[mosque.id] || []}
                 />
               ))}

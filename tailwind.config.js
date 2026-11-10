@@ -44,6 +44,14 @@ module.exports = {
   			border: 'hsl(var(--border))',
   			input: 'hsl(var(--input))',
   			ring: 'hsl(var(--ring))',
+  			category: {
+  				mosque: 'hsl(var(--cat-mosque))',
+  				'mosque-foreground': 'hsl(var(--cat-mosque-foreground))',
+  				jamea: 'hsl(var(--cat-jamea))',
+  				'jamea-foreground': 'hsl(var(--cat-jamea-foreground))',
+  				grand: 'hsl(var(--cat-grand))',
+  				'grand-foreground': 'hsl(var(--cat-grand-foreground))'
+  			},
   			chart: {
   				'1': 'hsl(var(--chart-1))',
   				'2': 'hsl(var(--chart-2))',

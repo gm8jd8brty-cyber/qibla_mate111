@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Image } from "@/components/ui/image";
 import { useAuth } from "@/lib/AuthContext";
 import NotFound from "@/pages/NotFound";
+import MosqueCategoryBadge from "@/components/mosque/MosqueCategoryBadge";
 import MosqueFacts from "@/components/mosque/MosqueFacts";
 import MosqueLocation from "@/components/mosque/MosqueLocation";
 import MosqueServicesList from "@/components/mosque/MosqueServicesList";
@@ -17,7 +18,6 @@ export default function MosqueDetail() {
   const { user } = useAuth();
   const [loading, setLoading] = useState(true);
   const [mosque, setMosque] = useState(null);
-  const [classification, setClassification] = useState(null);
   const [services, setServices] = useState([]);
   const [reportOpen, setReportOpen] = useState(false);
 
@@ -41,20 +41,14 @@ export default function MosqueDetail() {
         return;
       }
 
-      const [classifications, servicePage] = await Promise.all([
-        record.classification_id
-          ? base44.entities.MosqueClassifications.filter({ id: record.classification_id })
-          : Promise.resolve([]),
-        base44.entities.MosqueServices.filter(
-          { mosque_id: record.id },
-          { sort: "service_type", limit: 100 }
-        ),
-      ]);
+      const servicePage = await base44.entities.MosqueServices.filter(
+        { mosque_id: record.id },
+        { sort: "service_type", limit: 100 }
+      );
 
       if (!active) return;
 
       setMosque(record);
-      setClassification(classifications?.[0] || null);
       setServices(servicePage?.items || []);
       setLoading(false);
     };
@@ -110,11 +104,7 @@ export default function MosqueDetail() {
         )}
         <div className="p-6 sm:p-8">
           <div className="flex flex-wrap items-center gap-2">
-            {classification && (
-              <span className="rounded-full bg-secondary px-3 py-1 text-xs text-secondary-foreground">
-                {classification.name}
-              </span>
-            )}
+            <MosqueCategoryBadge mosque={mosque} />
             {mosque.mosque_number ? (
               <span className="rounded-full border border-accent/40 px-3 py-1 text-xs text-muted-foreground">
                 مسجد رقم {mosque.mosque_number}
