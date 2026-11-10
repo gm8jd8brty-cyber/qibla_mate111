@@ -18,7 +18,7 @@ function FlyTo({ position }) {
   return null;
 }
 
-export default function MosquesMap({ mosques = [], userLocation = null, radiusKm = 10 }) {
+export default function MosquesMap({ mosques = [], userLocation = null, radiusKm = null }) {
   const mapped = mosques.filter(hasCoordinates);
 
   return (
@@ -26,7 +26,9 @@ export default function MosquesMap({ mosques = [], userLocation = null, radiusKm
       <div>
         <h3 className="font-heading text-xl font-bold text-foreground">خريطة المساجد القريبة</h3>
         <p className="mt-1 text-sm text-muted-foreground">
-          العلامات ملوّنة حسب التصنيف، والدائرة توضّح نطاق {radiusKm} كم.
+          {radiusKm
+            ? `العلامات ملوّنة حسب التصنيف، والدائرة توضّح نطاق ${radiusKm} كم.`
+            : "العلامات ملوّنة حسب التصنيف."}
         </p>
       </div>
 
@@ -43,7 +45,7 @@ export default function MosquesMap({ mosques = [], userLocation = null, radiusKm
           />
           <FlyTo position={userLocation} />
 
-          {userLocation && (
+          {userLocation && radiusKm && (
             <Circle
               center={userLocation}
               radius={radiusKm * 1000}

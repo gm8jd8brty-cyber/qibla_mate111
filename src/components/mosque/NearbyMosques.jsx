@@ -7,12 +7,21 @@ import EmptyState from "@/components/EmptyState";
 import MosquesMap from "@/components/mosque/MosquesMap";
 import MosquesWithoutCoords from "@/components/mosque/MosquesWithoutCoords";
 import useUserLocation from "@/hooks/useUserLocation";
-import { HARAM_CENTER, NEARBY_RADIUS_KM, distanceKm, hasCoordinates } from "@/lib/geo";
+import { HARAM_CENTER, distanceKm, hasCoordinates } from "@/lib/geo";
+
+const RADIUS_OPTIONS = [
+  { value: null, label: "كل المسافات" },
+  { value: 5, label: "٥ كم" },
+  { value: 10, label: "١٠ كم" },
+  { value: 20, label: "٢٠ كم" },
+  { value: 50, label: "٥٠ كم" },
+];
 
 export default function NearbyMosques() {
   const { position, status, requestLocation } = useUserLocation();
   const [mosques, setMosques] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [radius, setRadius] = useState(null);
 
   useEffect(() => {
     base44.entities.Mosques.list({ sort: "name_ar", limit: 500 }).then((page) => {
@@ -32,9 +41,9 @@ export default function NearbyMosques() {
           ...mosque,
           distance: distanceKm(reference, [mosque.latitude, mosque.longitude]),
         }))
-        .filter((mosque) => mosque.distance <= NEARBY_RADIUS_KM)
+        .filter((mosque) => radius === null || mosque.distance <= radius)
         .sort((a, b) => a.distance - b.distance),
-    [mosques, reference[0], reference[1]]
+    [mosques, reference[0], reference[1], radius]
   );
 
   const withoutCoords = useMemo(() => mosques.filter((mosque) => !hasCoordinates(mosque)), [mosques]);
@@ -47,9 +56,9 @@ export default function NearbyMosques() {
         <div>
           <h2 className="font-heading text-2xl font-bold text-foreground">المساجد القريبة منك</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            {status === "ready"
-              ? `أقرب المساجد ضمن ${NEARBY_RADIUS_KM} كم من موقعك الحالي، مرتبة من الأقرب إلى الأبعد.`
-              : `أقرب المساجد ضمن ${NEARBY_RADIUS_KM} كم من موقعك، مرتبة من الأقرب إلى الأبعد.`}
+            {radius === null
+              ? "جميع المساجد المسجلة، مرتبة من الأقرب إلى موقعك إلى الأبعد."
+              : `المساجد ضمن ${radius} كم من موقعك، مرتبة من الأقرب إلى الأبعد.`}
           </p>
         </div>
         <Button className="gap-2" onClick={requestLocation} disabled={status === "locating"}>
@@ -60,6 +69,24 @@ export default function NearbyMosques() {
           )}
           تحديد موقعي
         </Button>
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <span className="text-sm text-muted-foreground">نطاق المسافة:</span>
+        {RADIUS_OPTIONS.map((option) => (
+          <button
+            key={option.label}
+            type="button"
+            onClick={() => setRadius(option.value)}
+            className={`rounded-full border px-4 py-1.5 text-sm transition-colors ${
+              radius === option.value
+                ? "border-primary bg-primary text-primary-foreground"
+                : "border-border bg-background text-foreground hover:border-primary/40"
+            }`}
+          >
+            {option.label}
+          </button>
+        ))}
       </div>
 
       {usingFallback && (
@@ -91,17 +118,15 @@ export default function NearbyMosques() {
       ) : (
         <>
           <div className="mt-5">
-            <MosquesMap
-              mosques={nearby}
-              userLocation={position}
-              radiusKm={NEARBY_RADIUS_KM}
-            />
+            <MosquesMap mosques={nearby} userLocation={position} radiusKm={radius} />
           </div>
 
           <div className="mt-8">
             {nearby.length === 0 ? (
               <EmptyState
-                title={`لا توجد مساجد ضمن ${NEARBY_RADIUS_KM} كم من موقعك`}
+                title={
+                  radius === null ? "لا توجد مساجد مسجلة" : `لا توجد مساجد ضمن ${radius} كم من موقعك`
+                }
                 description="جرّب زر «تحديد موقعي» لتحديث موقعك، أو استعرض كل المساجد المسجلة بالأسفل."
               >
                 <Button variant="outline" onClick={requestLocation}>
