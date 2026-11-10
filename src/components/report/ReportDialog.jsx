@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { AlertCircle, Check, Loader2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import { APP_STATES } from "@/lib/statusMessages";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -47,12 +48,8 @@ export default function ReportDialog({ mosque, user, open, onOpenChange }) {
     event.preventDefault();
     setError("");
 
-    if (!reportType) {
-      setError("يرجى اختيار نوع الخطأ");
-      return;
-    }
-    if (description.trim().length < 5) {
-      setError("يرجى كتابة وصف مختصر للمشكلة");
+    if (!reportType || description.trim().length < 5) {
+      setError(APP_STATES.incompleteData.message);
       return;
     }
 

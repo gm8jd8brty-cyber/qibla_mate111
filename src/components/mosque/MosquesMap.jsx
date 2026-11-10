@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Circle,
@@ -12,7 +12,10 @@ import {
 import { renderToStaticMarkup } from "react-dom/server";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { Button } from "@/components/ui/button";
 import MosqueCategoryBadge from "@/components/mosque/MosqueCategoryBadge";
+import StatusNotice from "@/components/StatusNotice";
+import { APP_STATES } from "@/lib/statusMessages";
 import { MOSQUE_CATEGORIES, getMosqueCategory } from "@/lib/mosqueCategory";
 import { HARAM_CENTER, formatDistance, hasCoordinates } from "@/lib/geo";
 
@@ -48,6 +51,24 @@ function FlyTo({ position }) {
 
 export default function MosquesMap({ mosques = [], userLocation = null, radiusKm = null }) {
   const mapped = mosques.filter(hasCoordinates);
+  const [mapError, setMapError] = useState(false);
+  const [mapKey, setMapKey] = useState(0);
+  const tileErrorCount = useRef(0);
+
+  const handleTileError = () => {
+    tileErrorCount.current += 1;
+    if (tileErrorCount.current >= 3) setMapError(true);
+  };
+
+  const handleTileLoad = () => {
+    tileErrorCount.current = 0;
+  };
+
+  const retryMap = () => {
+    tileErrorCount.current = 0;
+    setMapError(false);
+    setMapKey((key) => key + 1);
+  };
 
   return (
     <section className="rounded-3xl border border-border bg-card p-5 sm:p-6">
@@ -62,6 +83,7 @@ export default function MosquesMap({ mosques = [], userLocation = null, radiusKm
 
       <div className="relative mt-4 overflow-hidden rounded-2xl border border-border">
         <MapContainer
+          key={mapKey}
           center={userLocation || HARAM_CENTER}
           zoom={12}
           scrollWheelZoom={false}
@@ -70,6 +92,7 @@ export default function MosquesMap({ mosques = [], userLocation = null, radiusKm
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            eventHandlers={{ tileerror: handleTileError, tileload: handleTileLoad }}
           />
           <FlyTo position={userLocation} />
 
@@ -156,6 +179,22 @@ export default function MosquesMap({ mosques = [], userLocation = null, radiusKm
             })}
           </ul>
         </div>
+
+        {mapError && (
+          <div className="absolute inset-0 z-[900] flex items-center justify-center bg-card/95 p-4">
+            <div className="w-full max-w-md">
+              <StatusNotice
+                tone="error"
+                title={APP_STATES.mapLoadFailed.title}
+                message={APP_STATES.mapLoadFailed.message}
+              >
+                <Button size="sm" variant="outline" onClick={retryMap}>
+                  إعادة المحاولة
+                </Button>
+              </StatusNotice>
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );

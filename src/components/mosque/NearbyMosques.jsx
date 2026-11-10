@@ -1,11 +1,14 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Info, Loader2, LocateFixed } from "lucide-react";
+import { Loader2, LocateFixed, WifiOff } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import MosqueCard from "@/components/MosqueCard";
 import EmptyState from "@/components/EmptyState";
+import StatusNotice from "@/components/StatusNotice";
 import MosquesMap from "@/components/mosque/MosquesMap";
 import useUserLocation from "@/hooks/useUserLocation";
+import useOnlineStatus from "@/hooks/useOnlineStatus";
+import { APP_STATES } from "@/lib/statusMessages";
 import { HARAM_CENTER, distanceKm, hasCoordinates } from "@/lib/geo";
 
 const RADIUS_OPTIONS = [
@@ -18,16 +21,35 @@ const RADIUS_OPTIONS = [
 
 export default function NearbyMosques() {
   const { position, status, requestLocation } = useUserLocation();
+  const online = useOnlineStatus();
   const [mosques, setMosques] = useState([]);
   const [loading, setLoading] = useState(true);
   const [radius, setRadius] = useState(null);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  const reload = () => setReloadKey((key) => key + 1);
 
   useEffect(() => {
-    base44.entities.Mosques.list({ sort: "name_ar", limit: 500 }).then((page) => {
-      setMosques(page.items || []);
-      setLoading(false);
-    });
-  }, []);
+    if (!online) return undefined;
+    let active = true;
+    setLoading(true);
+
+    base44.entities.Mosques.list({ sort: "name_ar", limit: 500 })
+      .then((page) => {
+        if (!active) return;
+        setMosques(page.items || []);
+      })
+      .catch(() => {
+        if (active) setMosques([]);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [online, reloadKey]);
 
   const reference = position || HARAM_CENTER;
   const usingFallback = status === "denied" || status === "unsupported";
@@ -87,20 +109,41 @@ export default function NearbyMosques() {
       </div>
 
       {usingFallback && (
-        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-accent/40 bg-accent/10 px-4 py-3">
-          <Info className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
-          <p className="flex-1 text-sm leading-relaxed text-foreground">
-            {status === "unsupported"
-              ? "متصفح جهازك لا يدعم تحديد الموقع، لذلك نعرض المساجد القريبة من المسجد الحرام."
-              : "لم يُسمح بالوصول إلى موقعك، لذلك نعرض المساجد القريبة من المسجد الحرام."}
-          </p>
-          <Button size="sm" variant="outline" onClick={requestLocation}>
-            إعادة المحاولة
-          </Button>
+        <div className="mt-4">
+          <StatusNotice
+            title={
+              status === "denied"
+                ? APP_STATES.locationNotAllowed.title
+                : "تحديد الموقع غير مدعوم"
+            }
+            message={
+              status === "denied"
+                ? APP_STATES.locationNotAllowed.message
+                : "متصفح جهازك لا يدعم تحديد الموقع"
+            }
+            note="نعرض المساجد القريبة من المسجد الحرام مؤقتًا."
+          >
+            <Button size="sm" variant="outline" onClick={requestLocation}>
+              إعادة المحاولة
+            </Button>
+          </StatusNotice>
         </div>
       )}
 
-      {isLoading ? (
+      {!online ? (
+        <div className="mt-5">
+          <StatusNotice
+            tone="error"
+            icon={WifiOff}
+            title={APP_STATES.offline.title}
+            message={APP_STATES.offline.message}
+          >
+            <Button size="sm" variant="outline" onClick={reload}>
+              إعادة المحاولة
+            </Button>
+          </StatusNotice>
+        </div>
+      ) : isLoading ? (
         <div className="mt-5 space-y-5">
           <div className="h-[320px] animate-pulse rounded-2xl border border-border bg-secondary/50" />
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -111,6 +154,17 @@ export default function NearbyMosques() {
               />
             ))}
           </div>
+        </div>
+      ) : mosques.length === 0 ? (
+        <div className="mt-5">
+          <StatusNotice
+            title={APP_STATES.mosqueDataUnavailable.title}
+            message={APP_STATES.mosqueDataUnavailable.message}
+          >
+            <Button size="sm" variant="outline" onClick={reload}>
+              إعادة المحاولة
+            </Button>
+          </StatusNotice>
         </div>
       ) : (
         <>
