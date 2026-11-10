@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import MosqueCard from "@/components/MosqueCard";
 import EmptyState from "@/components/EmptyState";
 import MosquesMap from "@/components/mosque/MosquesMap";
-import MosquesWithoutCoords from "@/components/mosque/MosquesWithoutCoords";
 import useUserLocation from "@/hooks/useUserLocation";
 import { HARAM_CENTER, distanceKm, hasCoordinates } from "@/lib/geo";
 
@@ -45,8 +44,6 @@ export default function NearbyMosques() {
         .sort((a, b) => a.distance - b.distance),
     [mosques, reference[0], reference[1], radius]
   );
-
-  const withoutCoords = useMemo(() => mosques.filter((mosque) => !hasCoordinates(mosque)), [mosques]);
 
   const isLoading = loading || status === "locating";
 
@@ -149,8 +146,6 @@ export default function NearbyMosques() {
               </>
             )}
           </div>
-
-          <MosquesWithoutCoords mosques={withoutCoords} />
         </>
       )}
     </section>
