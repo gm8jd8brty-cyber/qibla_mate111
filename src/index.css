@@ -102,3 +102,21 @@
     @apply font-heading;
   }
 }
+
+@layer components {
+  .mosque-marker {
+    background: transparent;
+    border: 0;
+  }
+
+  .mosque-marker-dot {
+    display: flex;
+    height: 22px;
+    width: 22px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    border: 2px solid hsl(var(--primary));
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  }
+}

@@ -1,12 +1,40 @@
 import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Circle, CircleMarker, MapContainer, Popup, TileLayer, useMap } from "react-leaflet";
+import {
+  Circle,
+  CircleMarker,
+  MapContainer,
+  Marker,
+  Popup,
+  TileLayer,
+  useMap,
+} from "react-leaflet";
+import { renderToStaticMarkup } from "react-dom/server";
+import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import MosqueCategoryBadge from "@/components/mosque/MosqueCategoryBadge";
 import { MOSQUE_CATEGORIES, getMosqueCategory } from "@/lib/mosqueCategory";
 import { HARAM_CENTER, formatDistance, hasCoordinates } from "@/lib/geo";
 
 const ACCENT_COLOR = "#c99a2e";
+const markerIcons = {};
+
+function getCategoryIcon(category) {
+  if (markerIcons[category.key]) return markerIcons[category.key];
+
+  const Icon = category.icon;
+  const symbol = renderToStaticMarkup(<Icon size={12} strokeWidth={2.75} />);
+
+  markerIcons[category.key] = L.divIcon({
+    className: "mosque-marker",
+    html: `<span class="mosque-marker-dot" style="background:${category.markerColor};color:${category.markerIconColor}">${symbol}</span>`,
+    iconSize: [22, 22],
+    iconAnchor: [11, 11],
+    popupAnchor: [0, -11],
+  });
+
+  return markerIcons[category.key];
+}
 
 function FlyTo({ position }) {
   const map = useMap();
@@ -62,16 +90,10 @@ export default function MosquesMap({ mosques = [], userLocation = null, radiusKm
           {mapped.map((mosque) => {
             const category = getMosqueCategory(mosque);
             return (
-              <CircleMarker
+              <Marker
                 key={mosque.id}
-                center={[mosque.latitude, mosque.longitude]}
-                radius={9}
-                pathOptions={{
-                  color: "#0e4937",
-                  weight: 2,
-                  fillColor: category.markerColor,
-                  fillOpacity: 1,
-                }}
+                position={[mosque.latitude, mosque.longitude]}
+                icon={getCategoryIcon(category)}
               >
                 <Popup>
                   <div dir="rtl" className="space-y-2 text-right">
@@ -92,7 +114,7 @@ export default function MosquesMap({ mosques = [], userLocation = null, radiusKm
                     </Link>
                   </div>
                 </Popup>
-              </CircleMarker>
+              </Marker>
             );
           })}
 
@@ -115,15 +137,23 @@ export default function MosquesMap({ mosques = [], userLocation = null, radiusKm
         <div className="pointer-events-none absolute bottom-3 start-3 z-[800] rounded-xl border border-border bg-card/95 p-3 text-xs shadow-sm">
           <p className="mb-2 font-medium text-foreground">مفتاح الخريطة</p>
           <ul className="space-y-1.5 text-muted-foreground">
-            {MOSQUE_CATEGORIES.map((category) => (
-              <li key={category.key} className="flex items-center gap-2">
-                <span
-                  className="h-3 w-3 rounded-full border border-primary/40"
-                  style={{ backgroundColor: category.markerColor }}
-                />
-                {category.name}
-              </li>
-            ))}
+            {MOSQUE_CATEGORIES.map((category) => {
+              const Icon = category.icon;
+              return (
+                <li key={category.key} className="flex items-center gap-2">
+                  <span
+                    className="flex h-4 w-4 items-center justify-center rounded-full border border-primary/40"
+                    style={{
+                      backgroundColor: category.markerColor,
+                      color: category.markerIconColor,
+                    }}
+                  >
+                    <Icon className="h-2.5 w-2.5" aria-hidden="true" />
+                  </span>
+                  {category.name}
+                </li>
+              );
+            })}
           </ul>
         </div>
       </div>
