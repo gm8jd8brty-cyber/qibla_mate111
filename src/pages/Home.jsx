@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Check, Loader2, MapPin, Search, X } from "lucide-react";
+import { Loader2, MapPin, Search, X } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -103,11 +103,6 @@ export default function Home() {
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
             موقع يساعد زوار المسجد الحرام وسكان مكة المكرمة على التعرف على المساجد القريبة من الحرم،
             ومعرفة مواقعها وسعتها الاستيعابية والخدمات المتوفرة فيها.
-          </p>
-
-          <p className="mt-4 inline-flex max-w-2xl items-start gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-sm text-muted-foreground">
-            <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-            نسخة عملية أخف وأسرع من تطبيق «قبلة» — تعمل من المتصفح مباشرة، وتصفح المساجد لا يحتاج تسجيل دخول.
           </p>
 
           <div className="mt-8 flex max-w-xl flex-col gap-3 sm:flex-row">
