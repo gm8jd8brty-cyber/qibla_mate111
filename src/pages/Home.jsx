@@ -7,6 +7,7 @@ import MosqueCard from "@/components/MosqueCard";
 import ShareLocation from "@/components/mosque/ShareLocation";
 import NearbyMosques from "@/components/mosque/NearbyMosques";
 import EmptyState from "@/components/EmptyState";
+import SuggestMosqueDialog from "@/components/suggestion/SuggestMosqueDialog";
 
 const PAGE_SIZE = 9;
 
@@ -125,6 +126,11 @@ export default function Home() {
               </Button>
             )}
           </div>
+
+          <div className="mt-6 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+            <span>لم تجد مسجدًا في القائمة؟</span>
+            <SuggestMosqueDialog />
+          </div>
         </div>
       </section>
 
@@ -162,10 +168,12 @@ export default function Home() {
                 : "لم تُضف أي مساجد إلى قاعدة البيانات بعد."
             }
           >
-            {search.trim() && (
+            {search.trim() ? (
               <Button variant="outline" onClick={() => setSearch("")}>
                 عرض كل المساجد
               </Button>
+            ) : (
+              <SuggestMosqueDialog />
             )}
           </EmptyState>
         ) : (

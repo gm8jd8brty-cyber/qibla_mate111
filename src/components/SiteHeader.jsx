@@ -36,9 +36,14 @@ export default function SiteHeader() {
             </NavLink>
           ))}
           {isAdmin && (
-            <NavLink to="/admin/reports" className={linkClass}>
-              البلاغات
-            </NavLink>
+            <>
+              <NavLink to="/admin/reports" className={linkClass}>
+                البلاغات
+              </NavLink>
+              <NavLink to="/admin/suggestions" className={linkClass}>
+                الاقتراحات
+              </NavLink>
+            </>
           )}
         </nav>
 
@@ -72,9 +77,14 @@ export default function SiteHeader() {
           </NavLink>
         ))}
         {isAdmin && (
-          <NavLink to="/admin/reports" className={linkClass}>
-            البلاغات
-          </NavLink>
+          <>
+            <NavLink to="/admin/reports" className={linkClass}>
+              البلاغات
+            </NavLink>
+            <NavLink to="/admin/suggestions" className={linkClass}>
+              الاقتراحات
+            </NavLink>
+          </>
         )}
       </nav>
     </header>
